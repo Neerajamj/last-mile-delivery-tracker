@@ -1,0 +1,980 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Last Mile Tracker</title>
+
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            font: 15px system-ui;
+            background: #f4f7fb;
+            color: #10233d
+        }
+
+        .top {
+            background: #0d355e;
+            color: #fff;
+            padding: 18px 6%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .top h1 {
+            margin: 0;
+            font-size: 24px
+        }
+
+        .wrap {
+            max-width: 1180px;
+            margin: 25px auto;
+            padding: 0 18px
+        }
+
+        .card {
+            background: #fff;
+            border: 1px solid #e0e8f2;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 16px 0;
+            box-shadow: 0 3px 12px #dce4ee66
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 10px
+        }
+
+        .wide {
+            grid-column: 1/-1
+        }
+
+        input,
+        select,
+        button {
+            width: 100%;
+            padding: 10px;
+            border-radius: 7px;
+            border: 1px solid #c4d1df;
+            font: inherit
+        }
+
+        button {
+            width: auto;
+            background: #176fad;
+            color: white;
+            border: 0;
+            font-weight: 600;
+            cursor: pointer
+        }
+
+        button.secondary {
+            background: #edf3f8;
+            color: #17456d
+        }
+
+        button.danger {
+            background: #c94b4b
+        }
+
+        .row {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap
+        }
+
+        .hidden {
+            display: none
+        }
+
+        .tabs {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 18px 0
+        }
+
+        .tabs button {
+            background: #dce8f3;
+            color: #17456d
+        }
+
+        .tabs button.active {
+            background: #176fad;
+            color: white
+        }
+
+        .tab {
+            display: none
+        }
+
+        .tab.active {
+            display: block
+        }
+
+        h2,
+        h3 {
+            margin-top: 0
+        }
+
+        label {
+            font-size: 13px;
+            font-weight: 650;
+            display: block;
+            margin: 5px 0
+        }
+
+        .muted {
+            color: #60738a
+        }
+
+        .notice {
+            padding: 11px;
+            border-radius: 7px;
+            background: #edf5fb;
+            color: #15527d;
+            margin-top: 10px
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #a52e2e
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 14px
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #e6edf4
+        }
+
+        th {
+            color: #526b83
+        }
+
+        .pill {
+            padding: 3px 8px;
+            border-radius: 99px;
+            background: #e3f1ff;
+            color: #125b96;
+            display: inline-block;
+            font-size: 12px
+        }
+
+        @media(max-width:650px) {
+            table {
+                display: block;
+                overflow-x: auto
+            }
+
+            .top {
+                padding: 16px
+            }
+
+            .wrap {
+                padding: 0 12px
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="top">
+        <h1>Last Mile Delivery Tracker</h1>
+
+        <div class="row">
+            <span id="userLabel">Not signed in</span>
+
+            <button
+                id="logoutBtn"
+                class="secondary"
+                onclick="logout()"
+                style="display:none;"
+            >
+                Log out
+            </button>
+        </div>
+    </header>
+
+    <main class="wrap">
+
+        <section class="card" id="auth">
+            <h2>Sign in</h2>
+
+            <div class="grid">
+                <div>
+                    <label>Email</label>
+                    <input id="email" value="admin@lastmile.local">
+                </div>
+
+                <div>
+                    <label>Password</label>
+                    <input
+                        id="password"
+                        type="password"
+                        value="Admin@123"
+                    >
+                </div>
+            </div>
+
+            <div class="row" style="margin-top:12px">
+                <button onclick="login()">Sign in</button>
+
+                <button
+                    class="secondary"
+                    onclick="registerCustomer()"
+                >
+                    Register a customer
+                </button>
+            </div>
+
+            <div id="message" class="notice hidden"></div>
+        </section>
+
+        <section id="app" class="hidden">
+
+            <div class="tabs" id="tabs"></div>
+
+            <div id="ordersTab" class="tab">
+                <section class="card">
+                    <h2>Orders</h2>
+
+                    <div class="row">
+                        <button onclick="loadOrders()">
+                            Refresh orders
+                        </button>
+
+                        <span class="muted">
+                            Your orders and their current status.
+                        </span>
+                    </div>
+
+                    <div id="orders"></div>
+                </section>
+            </div>
+
+            <div id="newOrderTab" class="tab">
+                <section class="card">
+                    <h2>New delivery order</h2>
+
+                    <p class="muted">
+                        Get the amount first, then confirm the order.
+                    </p>
+
+                    <div class="grid">
+
+                        <div>
+                            <label>
+                                Pickup address (include configured area/pincode)
+                            </label>
+
+                            <input
+                                id="pickup"
+                                placeholder="12 Harbour Road, 600001"
+                            >
+                        </div>
+
+                        <div>
+                            <label>Drop address</label>
+
+                            <input
+                                id="drop"
+                                placeholder="8 Beach Avenue, 600041"
+                            >
+                        </div>
+
+                        <div>
+                            <label>Length (cm)</label>
+                            <input
+                                id="length"
+                                type="number"
+                                value="30"
+                            >
+                        </div>
+
+                        <div>
+                            <label>Breadth (cm)</label>
+                            <input
+                                id="breadth"
+                                type="number"
+                                value="20"
+                            >
+                        </div>
+
+                        <div>
+                            <label>Height (cm)</label>
+                            <input
+                                id="height"
+                                type="number"
+                                value="15"
+                            >
+                        </div>
+
+                        <div>
+                            <label>Actual weight (kg)</label>
+                            <input
+                                id="weight"
+                                type="number"
+                                step=".1"
+                                value="1.5"
+                            >
+                        </div>
+
+                        <div>
+                            <label>Order type</label>
+
+                            <select id="orderType">
+                                <option>B2C</option>
+                                <option>B2B</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Payment</label>
+
+                            <select id="payment">
+                                <option>Prepaid</option>
+                                <option>COD</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label>Scheduled date</label>
+                            <input id="date" type="date">
+                        </div>
+
+                    </div>
+
+                    <div class="row" style="margin-top:14px">
+                        <button onclick="getQuote()">
+                            Calculate charge
+                        </button>
+
+                        <button onclick="createOrder()">
+                            Confirm order
+                        </button>
+                    </div>
+
+                    <div id="quote" class="notice hidden"></div>
+                </section>
+            </div>
+
+            <div id="adminTab" class="tab">
+                <section class="card">
+                    <h2>Admin setup</h2>
+
+                    <div class="grid">
+
+                        <div>
+                            <h3>Add zone</h3>
+
+                            <label>Zone name</label>
+                            <input
+                                id="zoneName"
+                                placeholder="Chennai Central"
+                            >
+
+                            <label>
+                                Areas/pincodes (comma separated)
+                            </label>
+
+                            <input
+                                id="zoneAreas"
+                                placeholder="600001, 600002"
+                            >
+
+                            <button onclick="addZone()">
+                                Save zone
+                            </button>
+                        </div>
+
+                        <div>
+                            <h3>Add rate card</h3>
+
+                            <label>From zone</label>
+                            <select id="fromZone"></select>
+
+                            <label>To zone</label>
+                            <select id="toZone"></select>
+
+                            <label>Order type</label>
+
+                            <select id="rateType">
+                                <option>B2C</option>
+                                <option>B2B</option>
+                            </select>
+
+                            <label>Base rate</label>
+                            <input
+                                id="baseRate"
+                                type="number"
+                                value="40"
+                            >
+
+                            <label>Rate per kg</label>
+                            <input
+                                id="perKg"
+                                type="number"
+                                value="20"
+                            >
+
+                            <button onclick="addRate()">
+                                Save rate card
+                            </button>
+                        </div>
+
+                        <div>
+                            <h3>Add delivery agent</h3>
+
+                            <label>Name</label>
+                            <input id="agentName">
+
+                            <label>Email</label>
+                            <input
+                                id="agentEmail"
+                                type="email"
+                            >
+
+                            <label>Password</label>
+                            <input
+                                id="agentPassword"
+                                type="password"
+                                value="Agent@123"
+                            >
+
+                            <label>Current zone</label>
+                            <select id="agentZone"></select>
+
+                            <button onclick="addAgent()">
+                                Create agent
+                            </button>
+                        </div>
+
+                    </div>
+                </section>
+
+                <section class="card">
+                    <h2>Configuration</h2>
+
+                    <div class="grid">
+
+                        <div>
+                            <h3>Zones</h3>
+                            <div id="zoneList"></div>
+                        </div>
+
+                        <div>
+                            <h3>Rate cards</h3>
+                            <div id="rateList"></div>
+                        </div>
+
+                        <div>
+                            <h3>Agents</h3>
+                            <div id="agentList"></div>
+                        </div>
+
+                    </div>
+                </section>
+            </div>
+
+            <div id="agentTab" class="tab">
+                <section class="card">
+                    <h2>Delivery-agent console</h2>
+
+                    <p class="muted">
+                        Refresh assigned orders, then update the delivery status.
+                    </p>
+
+                    <button onclick="loadOrders()">
+                        Refresh assigned orders
+                    </button>
+
+                    <div id="agentOrders"></div>
+                </section>
+            </div>
+
+        </section>
+
+    </main>
+
+    <script>
+        let token = '',
+            me = null,
+            zones = [];
+
+        const $ = id => document.getElementById(id);
+
+        const api = async (p, method = 'GET', body) => {
+            let r = await fetch('/api' + p, {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    Authorization: 'Bearer ' + token
+                },
+                body: body ? JSON.stringify(body) : undefined
+            });
+
+            let j = await r.json();
+
+            if (!r.ok)
+                throw Error(j.error || 'Request failed');
+
+            return j;
+        };
+
+        function msg(t, bad = false) {
+            let x = $('message');
+
+            x.textContent = t;
+            x.className = 'notice' + (bad ? ' error' : '');
+        }
+
+        async function login() {
+            try {
+                let r = await api(
+                    '/auth/login',
+                    'POST',
+                    {
+                        email: $('email').value,
+                        password: $('password').value
+                    }
+                );
+
+                token = r.token;
+                me = r.user;
+
+                $('auth').classList.add('hidden');
+                $('app').classList.remove('hidden');
+
+                $('userLabel').textContent =
+                    `${me.name} (${me.role})`;
+
+                $('logoutBtn').style.display = 'inline-block';
+
+                buildTabs();
+
+                await refreshSetup();
+                await loadOrders();
+
+            } catch (e) {
+                msg(e.message, true);
+            }
+        }
+
+        async function logout() {
+            try {
+                await api('/auth/logout', 'POST', {});
+            } catch (e) {}
+
+            token = '';
+            me = null;
+
+            $('auth').classList.remove('hidden');
+            $('app').classList.add('hidden');
+
+            $('userLabel').textContent = 'Not signed in';
+            $('logoutBtn').style.display = 'none';
+
+            $('password').value = '';
+
+            $('message').textContent =
+                'You have been logged out.';
+
+            $('message').className = 'notice';
+            $('message').classList.remove('hidden');
+
+            document
+                .querySelectorAll('.tab')
+                .forEach(x => x.classList.remove('active'));
+
+            document
+                .querySelectorAll('#tabs button')
+                .forEach(x => x.remove());
+        }
+
+        async function registerCustomer() {
+            let name = prompt('Customer name:'),
+                email = prompt('Customer email:'),
+                password = prompt(
+                    'Password (at least 6 characters):'
+                );
+
+            if (!name || !email || !password)
+                return;
+
+            try {
+                await api(
+                    '/auth/register',
+                    'POST',
+                    {
+                        name,
+                        email,
+                        password
+                    }
+                );
+
+                msg(
+                    'Customer registered. They can now sign in.'
+                );
+
+            } catch (e) {
+                msg(e.message, true);
+            }
+        }
+
+        function buildTabs() {
+            let list =
+                me.role === 'admin'
+                    ? [
+                        ['ordersTab', 'Orders'],
+                        ['newOrderTab', 'Create order'],
+                        ['adminTab', 'Admin setup']
+                    ]
+                    : me.role === 'agent'
+                        ? [
+                            ['ordersTab', 'My orders'],
+                            ['agentTab', 'Agent console']
+                        ]
+                        : [
+                            ['ordersTab', 'My orders'],
+                            ['newOrderTab', 'Create order']
+                        ];
+
+            $('tabs').innerHTML = list
+                .map(
+                    (x, i) =>
+                        `<button class="${i ? '' : 'active'}" onclick="tab('${x[0]}',this)">${x[1]}</button>`
+                )
+                .join('');
+
+            tab(
+                list[0][0],
+                $('tabs').firstChild
+            );
+        }
+
+        function tab(id, b) {
+            document
+                .querySelectorAll('.tab')
+                .forEach(x => x.classList.remove('active'));
+
+            document
+                .querySelectorAll('#tabs button')
+                .forEach(x => x.classList.remove('active'));
+
+            $(id).classList.add('active');
+            b.classList.add('active');
+        }
+
+        function orderData() {
+            return {
+                pickup_address: $('pickup').value,
+                drop_address: $('drop').value,
+                length_cm: +$('length').value,
+                breadth_cm: +$('breadth').value,
+                height_cm: +$('height').value,
+                actual_weight_kg: +$('weight').value,
+                order_type: $('orderType').value,
+                payment_type: $('payment').value,
+                scheduled_date: $('date').value
+            };
+        }
+
+        async function getQuote() {
+            try {
+                let q = await api(
+                    '/orders/quote',
+                    'POST',
+                    orderData()
+                );
+
+                let x = $('quote');
+
+                x.className = 'notice';
+
+                x.textContent =
+                    `${q.pickupZone} → ${q.dropZone} | Billable weight: ${q.billableWeightKg} kg | COD: ₹${q.codSurcharge} | Total: ₹${q.totalCharge}`;
+
+            } catch (e) {
+                let x = $('quote');
+
+                x.className = 'notice error';
+                x.textContent = e.message;
+            }
+        }
+
+        async function createOrder() {
+            try {
+                let r = await api(
+                    '/orders',
+                    'POST',
+                    orderData()
+                );
+
+                alert(
+                    `Order ${r.order.trackingNo} created. Charge: ₹${r.order.charge}`
+                );
+
+                loadOrders();
+
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function refreshSetup() {
+            if (me.role !== 'admin')
+                return;
+
+            zones = await api('/zones');
+
+            let options =
+                '<option value="">Choose zone</option>' +
+                zones
+                    .map(
+                        z =>
+                            `<option value="${z.id}">${z.name}</option>`
+                    )
+                    .join('');
+
+            ['fromZone', 'toZone', 'agentZone']
+                .forEach(
+                    id => $(id).innerHTML = options
+                );
+
+            $('zoneList').innerHTML =
+                zones.length
+                    ? zones
+                        .map(
+                            z =>
+                                `<p><b>${z.name}</b><br><span class="muted">${z.areas.join(', ')}</span></p>`
+                        )
+                        .join('')
+                    : '<p class="muted">No zones yet.</p>';
+
+            let rates = await api('/rate-cards'),
+                agents = await api('/agents');
+
+            $('rateList').innerHTML =
+                rates.length
+                    ? rates
+                        .map(
+                            r =>
+                                `<p>${zname(r.from)} → ${zname(r.to)}<br><span class="pill">${r.type}</span> ₹${r.base} + ₹${r.perKg}/kg</p>`
+                        )
+                        .join('')
+                    : '<p class="muted">No rate cards yet.</p>';
+
+            $('agentList').innerHTML =
+                agents.length
+                    ? agents
+                        .map(
+                            a =>
+                                `<p><b>${a.user.name}</b><br><span class="muted">${a.user.email} · ${a.available ? 'Available' : 'Unavailable'}</span></p>`
+                        )
+                        .join('')
+                    : '<p class="muted">No agents yet.</p>';
+        }
+
+        const zname = id =>
+            zones.find(z => z.id === id)?.name ||
+            'Unknown zone';
+
+        async function addZone() {
+            try {
+                await api(
+                    '/zones',
+                    'POST',
+                    {
+                        name: $('zoneName').value,
+                        areas: $('zoneAreas')
+                            .value
+                            .split(',')
+                            .map(x => x.trim())
+                            .filter(Boolean)
+                    }
+                );
+
+                $('zoneName').value =
+                    $('zoneAreas').value = '';
+
+                refreshSetup();
+
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function addRate() {
+            try {
+                await api(
+                    '/rate-cards',
+                    'POST',
+                    {
+                        from_zone_id: +$('fromZone').value,
+                        to_zone_id: +$('toZone').value,
+                        order_type: $('rateType').value,
+                        base_rate: +$('baseRate').value,
+                        rate_per_kg: +$('perKg').value
+                    }
+                );
+
+                refreshSetup();
+
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function addAgent() {
+            try {
+                await api(
+                    '/agents',
+                    'POST',
+                    {
+                        name: $('agentName').value,
+                        email: $('agentEmail').value,
+                        password: $('agentPassword').value,
+                        current_zone_id:
+                            +$('agentZone').value || null
+                    }
+                );
+
+                refreshSetup();
+
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function loadOrders() {
+            try {
+                let list = await api('/orders');
+
+                let rows =
+                    list.length
+                        ? `<table>
+                            <tr>
+                                <th>Tracking</th>
+                                <th>Route</th>
+                                <th>Status</th>
+                                <th>Agent</th>
+                                <th>Charge</th>
+                                <th>Action</th>
+                            </tr>
+
+                            ${list
+                                .map(
+                                    o =>
+                                        `<tr>
+                                            <td><b>${o.trackingNo}</b></td>
+                                            <td>${o.pickupZone} → ${o.dropZone}</td>
+                                            <td><span class="pill">${o.status}</span></td>
+                                            <td>${o.agentName || 'Unassigned'}</td>
+                                            <td>₹${o.charge}</td>
+                                            <td>${actions(o)}</td>
+                                        </tr>`
+                                )
+                                .join('')}
+                        </table>`
+                        : '<p class="muted">No orders yet.</p>';
+
+                $('orders').innerHTML = rows;
+
+                if ($('agentOrders'))
+                    $('agentOrders').innerHTML = rows;
+
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        function actions(o) {
+            if (
+                me.role === 'admin' &&
+                !o.assignedAgentId
+            )
+                return `
+                    <button onclick="autoAssign(${o.id})">
+                        Auto-assign
+                    </button>
+                `;
+
+            if (me.role === 'agent')
+                return `
+                    <select id="s${o.id}">
+                        <option>Picked Up</option>
+                        <option>In Transit</option>
+                        <option>Out for Delivery</option>
+                        <option>Delivered</option>
+                        <option>Failed</option>
+                    </select>
+
+                    <button onclick="status(${o.id})">
+                        Update
+                    </button>
+                `;
+
+            return '';
+        }
+
+        async function autoAssign(id) {
+            try {
+                await api(
+                    '/orders/' + id + '/assign',
+                    'POST',
+                    { auto: true }
+                );
+
+                loadOrders();
+
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function status(id) {
+            try {
+                let s = $('s' + id).value;
+
+                let note =
+                    s === 'Failed'
+                        ? prompt('Failure reason:') ||
+                          'Delivery attempt failed'
+                        : '';
+
+                await api(
+                    '/orders/' + id + '/status',
+                    'POST',
+                    {
+                        status: s,
+                        note
+                    }
+                );
+
+                loadOrders();
+
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+    </script>
+
+</body>
+</html>

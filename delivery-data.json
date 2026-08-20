@@ -1,0 +1,138 @@
+{
+  "next": 3,
+  "users": [
+    {
+      "id": 1,
+      "name": "Platform Admin",
+      "email": "admin@lastmile.local",
+      "password": "1113398e70e3d4c7e17c28758a117ee5:e518727ff13b17fbd1b9714977341c10cb9dff543be81180a6ae3abeac192f8b484a1857c7da57e11ab7d3366234445901c0afdf2506365e90081457e5c8011c",
+      "role": "admin",
+      "phone": ""
+    },
+    {
+      "id": 2,
+      "name": "Neeraja",
+      "email": "neeru@gmail.com",
+      "password": "9c68fd930d113e76387432e507f984a5:c9ca8b599c7eb92cf56a47996faae9b4a0829602d416cc4dd09c9fb11b3f4f16f29184a1a1e765684daed24e0f88187156ebadd318fda9840d29c07092bf54bf",
+      "role": "customer",
+      "phone": ""
+    }
+  ],
+  "zones": [],
+  "rates": [],
+  "settings": {
+    "B2B": 35,
+    "B2C": 50
+  },
+  "agents": [],
+  "orders": [],
+  "events": [],
+  "notifications": [],
+  "sessions": [
+    {
+      "token": "f0ff375c82062d69047da7da122a04791c736df44e2da8c8f5fd9c8cb3b0f29c",
+      "userId": 1,
+      "expires": 1787229119380
+    },
+    {
+      "token": "fc98867d427ae56019feebef48a59378c5778d184c422caf78cad9e35a0b9e72",
+      "userId": 1,
+      "expires": 1787229131443
+    },
+    {
+      "token": "6ba85e43dec8340cd411163120c33954231c32e2c1205cfd8036108bc6c49899",
+      "userId": 1,
+      "expires": 1787229132887
+    },
+    {
+      "token": "74d9a81026f99348db6b5e144b1489de08bac2189afe5af7194c1cae979024ea",
+      "userId": 1,
+      "expires": 1787229314288
+    },
+    {
+      "token": "9f648e333fa2b729dc6765234b780c950dcb0f26444a84d3194d199fd969ec9a",
+      "userId": 1,
+      "expires": 1787229315137
+    },
+    {
+      "token": "b367c3b773101ebcc58841255863c96b170b624df9170a7dfa96078315b1d6dd",
+      "userId": 1,
+      "expires": 1787229315429
+    },
+    {
+      "token": "6c130d41730c4adfb5353c8dc26d249c2ad745c5f1b704e7a5cb99893350b782",
+      "userId": 1,
+      "expires": 1787229315710
+    },
+    {
+      "token": "67948f174c47ae6774e5026ce2863e75d315ac48ac7e7a40f4f11680993df88c",
+      "userId": 1,
+      "expires": 1787229315934
+    },
+    {
+      "token": "79f13b8fe354d62feeab775774944663cbe31fec7cf0abe0c06ea3d5bffb7a46",
+      "userId": 1,
+      "expires": 1787229316372
+    },
+    {
+      "token": "019c62fe42a6f21101c2a4087f2343ae8265348ff52475a1efd6092bd10afb82",
+      "userId": 1,
+      "expires": 1787229316613
+    },
+    {
+      "token": "65f13d5c6dddf317461ccaebdcb52711dea8f00f0ec60533bc80a67c30460b26",
+      "userId": 1,
+      "expires": 1787229316835
+    },
+    {
+      "token": "7ad108e132331d2ba8baadf1f33e1aef0c7951f0b984deb8cbd6edc219e6d69d",
+      "userId": 1,
+      "expires": 1787229317293
+    },
+    {
+      "token": "b21dfbfa4ad8b97211c0d65f6c0b287bda55b306d60bb77c9581247463276d1b",
+      "userId": 1,
+      "expires": 1787229317635
+    },
+    {
+      "token": "a1d413ff337df159f77a6a16c5135399be61dd8f902a39a3827459f162b4edeb",
+      "userId": 1,
+      "expires": 1787229318012
+    },
+    {
+      "token": "0bf07a4c8bf71570e68a0fe27b078283e48d9a99e71e89c82c23f554e469b83c",
+      "userId": 1,
+      "expires": 1787229318231
+    },
+    {
+      "token": "c5faa7ec9960a0d10b7698dde9cc027e6d76d6c56698aaa559d1f55b5cee27b1",
+      "userId": 1,
+      "expires": 1787229330092
+    },
+    {
+      "token": "5e418ec286775daa3a82b6f2f6786a9efb8b92aeacc35e6dafeef43365962b49",
+      "userId": 1,
+      "expires": 1787229353207
+    },
+    {
+      "token": "952dada6518a44cb771becb9d193d54d2683f77d328a6062966843ca0e859084",
+      "userId": 1,
+      "expires": 1787229390016
+    },
+    {
+      "token": "9607d3a0067a0f15ea0e3b28045ce49675b636859654f847ebf8d7cf396ccaa4",
+      "userId": 2,
+      "expires": 1787229466135
+    },
+    {
+      "token": "60b8311a146afece7d3114bfda6c5797c384d9d744444d74a9034173b2c74276",
+      "userId": 1,
+      "expires": 1787229714633
+    },
+    {
+      "token": "253b6e1cc816682100af3f1f7d762b1ea1a3cdee5e07eb983e86d3fb0ba98c71",
+      "userId": 1,
+      "expires": 1787229747444
+    }
+  ]
+}
